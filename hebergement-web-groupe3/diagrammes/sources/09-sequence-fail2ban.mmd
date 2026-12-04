@@ -1,0 +1,19 @@
+sequenceDiagram
+  autonumber
+  participant X as PC désigné (attaquant simulé)
+  participant SSH as sshd :22
+  participant J as journald
+  participant F as Fail2ban (prison sshd)
+  participant N as nftables (table f2b-table)
+  loop pirate1 … pirate4
+    X->>SSH: connexion utilisateur inexistant
+    SSH-->>X: refus (Permission denied / invalid user)
+    SSH->>J: « Invalid user pirateN from 100.x.y.a »
+    J->>F: lecture (backend systemd)
+  end
+  F->>F: 4 échecs en 10 min (maxretry = 4)
+  F->>N: ajoute 100.x.y.a à l'ensemble des IP bannies
+  X->>SSH: tentative suivante
+  N--xX: paquet rejeté avant même d'atteindre sshd
+  Note over F,N: Débannissement automatique après 10 min<br/>ou : fail2ban-client set sshd unbanip IP
+  Note over F: 3 bannissements en 1 jour → prison « recidive » (1 semaine)

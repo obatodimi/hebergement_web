@@ -1,0 +1,12 @@
+flowchart TB
+  A["git switch main<br/>git pull"] --> B["git switch -c prenom-sujet"]
+  B --> C["Essai dans SA VM<br/>d'entraînement"]
+  C --> D["Écrire / modifier<br/>fiche, script, config"]
+  D --> E["git add · git status<br/>git commit -m"]
+  E --> F["git push -u origin prenom-sujet"]
+  F --> G["Pull Request sur GitHub"]
+  G --> H{"Relue par<br/>un autre membre ?"}
+  H -- "corrections" --> D
+  H -- "approuvée" --> I["Fusion dans main"]
+  I --> J["Appliquer sur le serveur commun<br/>en suivant la fiche"]
+  J --> K["Vérifier + CHANGELOG.md"]

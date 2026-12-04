@@ -1,0 +1,51 @@
+# /etc/fail2ban/jail.local — Groupe 3
+# Debian 12 n'a pas /var/log/auth.log par défaut : on lit le journal systemd.
+
+[DEFAULT]
+backend   = systemd
+# nftables (table f2b-table, priorité -1) : le blocage s'applique AVANT les règles de
+# Tailscale et d'UFW. Avec "banaction = ufw", un attaquant arrivant par le VPN
+# Tailscale ne serait PAS bloqué (Tailscale accepte tout ce qui vient de tailscale0).
+banaction          = nftables-multiport
+banaction_allports = nftables-allports
+# Ne jamais bannir le serveur lui-même
+ignoreip  = 127.0.0.1/8 ::1 __IP_PRIVEE__/32
+findtime  = 10m
+bantime   = 10m
+maxretry  = 4
+
+[sshd]
+enabled  = true
+port     = ssh
+maxretry = 4
+
+# Récidivistes : bannis 1 semaine s'ils se font bannir 3 fois en 1 jour
+[recidive]
+enabled  = true
+backend  = auto
+logpath  = /var/log/fail2ban.log
+bantime  = 1w
+findtime = 1d
+maxretry = 3
+
+# Force brute sur la page de connexion du portail (journal écrit par le portail)
+[portail-auth]
+enabled  = true
+backend  = auto
+port     = http,https
+filter   = portail-auth
+logpath  = /var/log/portail/auth.log
+maxretry = 5
+findtime = 10m
+bantime  = 15m
+
+# Force brute sur la connexion WordPress (wp-login.php) et xmlrpc
+[wordpress-login]
+enabled  = true
+backend  = auto
+port     = http,https
+filter   = wordpress-login
+logpath  = /var/log/apache2/vitrine_access.log
+maxretry = 6
+findtime = 10m
+bantime  = 15m

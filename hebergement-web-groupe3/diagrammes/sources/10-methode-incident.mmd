@@ -1,0 +1,16 @@
+flowchart TD
+  A(["Incident signalé<br/>(alerte, utilisateur, test)"]) --> B["Noter l'heure, le message exact,<br/>la dernière modification"]
+  B --> C{"Serveur joignable ?<br/>ping / tailscale status"}
+  C -- non --> C1["PC hôte allumé ? VPN ?<br/>sinon console de la VM ou PC de secours (OVA)"]
+  C -- oui --> D{"Service actif ?<br/>systemctl status"}
+  D -- non --> D1["apache2ctl configtest / sshd -t<br/>journalctl -u service"] --> D2["Corriger la config<br/>puis systemctl start"]
+  D -- oui --> E{"Erreur HTTP ?"}
+  E -- "403" --> E1["droits : namei -l chemin<br/>DocumentRoot"]
+  E -- "500" --> E2["journal d'erreurs du site<br/>connexion à la base"]
+  E -- "404 / site vide" --> E3["fichiers supprimés ?<br/>restauration derniere vitrine"]
+  E -- "lent" --> E4["free -h · top · Netdata<br/>disque plein ? df -h"]
+  D2 & E1 & E2 & E3 & E4 & C1 --> F{"Résolu ?"}
+  F -- oui --> G["Vérifier (curl, navigateur)<br/>Écrire fiche + CHANGELOG"]
+  F -- "non après 30 min" --> H["Demander de l'aide au groupe"]
+  H -- "non après 1 h" --> I["Le coordinateur désigne le suppléant"]
+  I -- "non après 48 h" --> J["Question au professeur"]

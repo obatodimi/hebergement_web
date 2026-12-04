@@ -1,0 +1,26 @@
+sequenceDiagram
+  autonumber
+  actor T as Tayouo (admin)
+  participant S as verif-sante.sh
+  participant TG as Telegram
+  participant R as restauration.sh
+  participant B as /backup
+  participant A as Apache
+  participant M as MariaDB
+  Note over A: Le dossier /var/www/vitrine/public a été supprimé
+  S->>A: curl https://vitrine.local (toutes les 5 min)
+  A-->>S: HTTP 404 / 403
+  S->>TG: « 🔴 PANNE : site vitrine.local répond HTTP 404 »
+  TG-->>T: notification sur le téléphone
+  T->>R: sudo restauration derniere vitrine
+  R->>B: choisit le dossier le plus récent
+  R->>B: sha256sum -c SHA256SUMS
+  B-->>R: intégrité OK
+  R->>R: met l'état actuel de côté (.avant-restauration)
+  R->>B: tar xzpf vitrine.tar.gz -C /
+  R->>M: gunzip -c vitrine_db.sql.gz | mariadb
+  R->>A: apache2ctl configtest + reload
+  R->>A: curl https://vitrine.local
+  A-->>R: HTTP 200
+  R-->>T: « RESTAURATION TERMINÉE en 1 min 40 s » (exemple)
+  S->>TG: « 🟢 RÉTABLI : site vitrine.local (HTTP 200) »

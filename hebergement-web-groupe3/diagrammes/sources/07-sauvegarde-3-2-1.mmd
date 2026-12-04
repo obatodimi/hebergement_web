@@ -1,0 +1,28 @@
+flowchart TB
+  subgraph SRC["Données à protéger"]
+    W1["/var/www/vitrine"]
+    W2["/var/www/portail<br/>(+ stockage PDF)"]
+    B1[("vitrine_db")]
+    B2[("portail_db")]
+    C1["/etc : Apache, SSH, PHP,<br/>MariaDB, Fail2ban, SSL"]
+  end
+  CRON(["cron 20 h<br/>sauvegarde.sh"])
+  subgraph COPIE1["Copie 1 — production (disque 1)"]
+    SRC
+  end
+  subgraph COPIE2["Copie 2 — /backup (disque 2, autre support)"]
+    D["2026-12-20_200000/<br/>vitrine_db.sql.gz · portail_db.sql.gz<br/>vitrine.tar.gz · portail.tar.gz<br/>configs.tar.gz · SHA256SUMS · INFO.txt"]
+    R["rotation : 7 jours<br/>demo-ref conservée"]
+  end
+  subgraph COPIE3["Copie 3 — hors site"]
+    G["export/sauvegarde-….tar.gpg<br/>(AES-256)"]
+    PC["PC de Tayouo<br/>recuperer-sauvegarde.sh (dimanche)"]
+    CL["Stockage en ligne<br/>(fichier chiffré)"]
+  end
+  SRC --> CRON
+  CRON -- "mysqldump --single-transaction" --> D
+  CRON -- "tar czpf" --> D
+  D --> R
+  D -- "gpg --symmetric" --> G
+  G -- "rsync via SSH (tiré par le PC)" --> PC --> CL
+  CRON -. "échec → alerte.sh" .-> T["Telegram"]

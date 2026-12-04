@@ -1,0 +1,25 @@
+gantt
+  title Planning du projet (2 déc. 2026 → 26 janv. 2027)
+  dateFormat YYYY-MM-DD
+  axisFormat %d/%m
+  section Cadrage
+  Installations, inventaire, étude      :a1, 2026-12-02, 7d
+  Choix justifié, VM commune             :a2, after a1, 7d
+  section Système
+  Réseau, comptes, SSH, pare-feu         :b1, 2026-12-16, 7d
+  VPN, droits, copie de secours          :b2, after b1, 7d
+  section Web
+  Pile LAMP sur le serveur               :c1, 2026-12-16, 7d
+  Vitrine WordPress en ligne             :c2, after c1, 7d
+  Portail, HTTPS, SFTP                   :c3, after c2, 7d
+  section Exploitation
+  Disque /backup, sauvegardes            :d1, 2026-12-23, 14d
+  Supervision, alertes, mises à jour     :d2, 2027-01-06, 7d
+  section Sécurité et tests
+  Fail2ban, durcissement                 :e1, 2026-12-23, 14d
+  Mesures avant / après, pannes          :e2, 2027-01-06, 14d
+  Gel technique                          :milestone, m1, 2027-01-19, 0d
+  section Livrables
+  Dossier, guide, rapport                :f1, 2027-01-06, 14d
+  PDF final, diapos, répétitions         :f2, 2027-01-20, 7d
+  Soutenance                             :milestone, m2, 2027-01-26, 0d

@@ -1,0 +1,12 @@
+flowchart LR
+  R["/var/www<br/>root:root 755"] --> V["vitrine/<br/>root:root 755<br/>= chroot SFTP"]
+  V --> VP["public/<br/>www-data 755<br/>WordPress"]
+  VP --> WC["wp-config.php<br/>www-data 600"]
+  VP --> UP["wp-content/uploads/<br/>www-data:www-data 2775<br/>écriture SFTP"]
+  R --> P["portail/<br/>root"]
+  P --> PP["public/<br/>root:www-data 750<br/>servi par Apache"]
+  P --> PA["app/<br/>root:www-data 750<br/>bootstrap + config.local.php"]
+  P --> PS["stockage/<br/>www-data 750<br/>PDF déposés (hors web)"]
+  B["/backup<br/>root 711"] --> BD["AAAA-MM-JJ_HHMMSS/<br/>root 750"]
+  B --> BE["export/<br/>root:sauvegarde 750<br/>.tar.gpg"]
+  S["/root/secrets-iuc<br/>root 700"] --> SF["db_vitrine · db_portail<br/>wp_admin · gpg_sauvegarde"]

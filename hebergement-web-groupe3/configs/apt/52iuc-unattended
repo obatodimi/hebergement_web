@@ -1,0 +1,9 @@
+// /etc/apt/apt.conf.d/52iuc-unattended — complète 50unattended-upgrades (Debian)
+// Seulement les dépôts de sécurité (déjà le défaut Debian) — rappelé ici pour le dossier.
+Unattended-Upgrade::Origins-Pattern {
+        "origin=Debian,codename=${distro_codename},label=Debian-Security";
+        "origin=Debian,codename=${distro_codename}-security,label=Debian-Security";
+};
+Unattended-Upgrade::Remove-Unused-Dependencies "true";
+Unattended-Upgrade::Automatic-Reboot "false";
+Unattended-Upgrade::SyslogEnable "true";

@@ -1,0 +1,35 @@
+flowchart TB
+  subgraph POSTES["Postes des 5 membres (Windows / Linux / macOS)"]
+    P1["Navigateur<br/>https://vitrine.local<br/>https://portail.local"]
+    P2["Terminal SSH / VS Code<br/>ssh srv"]
+    P3["Client SFTP<br/>depot-vitrine"]
+  end
+  VPN(["Réseau privé Tailscale<br/>adresses 100.x.y.z (WireGuard chiffré)"])
+  subgraph HOTE["PC hôte (secteur, veille désactivée)"]
+    subgraph VM["VM Debian 12 « srv-iuc » — 2 vCPU, 3-4 Go RAM"]
+      FW["Pare-feu UFW + Fail2ban (nftables)<br/>entrées autorisées : 22 · 80 · 443"]
+      subgraph WEB["Apache 2.4 + PHP 8.2 (mod_php, OPcache)"]
+        V["VirtualHost vitrine.local<br/>WordPress"]
+        PO["VirtualHost portail.local<br/>PHP sécurisé"]
+      end
+      DB[("MariaDB 10.11<br/>127.0.0.1:3306<br/>vitrine_db · portail_db")]
+      SSH["OpenSSH :22<br/>clés uniquement<br/>SFTP chrooté"]
+      MON["Netdata 127.0.0.1:19999<br/>verif-sante.sh (cron 5 min)"]
+      BK["sauvegarde.sh (cron 20 h)"]
+      D1[("Disque 1 · 25 Go<br/>système + sites")]
+      D2[("Disque 2 · 15 Go<br/>/backup")]
+    end
+  end
+  EXT[("Copie hors site<br/>PC d'un autre membre + cloud<br/>archive chiffrée AES-256")]
+  TG["Alertes Telegram<br/>(téléphones du groupe)"]
+
+  P1 & P2 & P3 --> VPN --> FW
+  FW --> WEB
+  FW --> SSH
+  V --> DB
+  PO --> DB
+  BK --> D2
+  WEB --- D1
+  D2 -. "rsync (tiré par le PC)" .-> EXT
+  MON -. "alerte" .-> TG
+  BK -. "échec" .-> TG

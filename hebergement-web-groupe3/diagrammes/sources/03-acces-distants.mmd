@@ -1,0 +1,14 @@
+flowchart TB
+  subgraph NORMAL["En semaine : travail à distance"]
+    A1["PC Obato"] & A2["PC Selle"] & A3["PC Tayouo"] & A4["PC Tchinda"] --> TS(["Tailscale<br/>tailnet du groupe"])
+    TS --> VM1["VM srv-iuc<br/>sur le PC hôte (Pelmbia)"]
+    HOSTS1["fichier hosts des membres :<br/>100.x.y.z vitrine.local portail.local"]
+  end
+  subgraph SOUT["Jour de la soutenance : plan sans Internet"]
+    PCP["PC présenté = PC hôte"] -- "réseau privé hôte" --> VM2["VM srv-iuc<br/>192.168.56.10"]
+    HOSTS2["fichier hosts du PC présenté :<br/>192.168.56.10 vitrine.local portail.local"]
+  end
+  subgraph SECOURS["Panne du PC hôte"]
+    OVA["Export OVA du dimanche"] --> PC2["PC de secours"]
+    BKP["Dernière sauvegarde /backup<br/>ou copie hors site"] --> PC2
+  end

@@ -1,0 +1,29 @@
+flowchart LR
+  ET(("👤<br/>Étudiant"))
+  VI(("👤<br/>Visiteur"))
+  AD(("👤<br/>Administrateur<br/>système"))
+  WR(("👤<br/>Rédacteur<br/>communication"))
+  subgraph VITRINE["Site vitrine — vitrine.local"]
+    U1(["Consulter formations et actualités"])
+    U2(["Publier une actualité"])
+    U3(["Déposer des médias en SFTP"])
+  end
+  subgraph PORTAIL["Portail étudiant — portail.local"]
+    U4(["Se connecter"])
+    U5(["Consulter ses notes et sa moyenne"])
+    U6(["Déposer un document PDF"])
+    U7(["Télécharger ses documents"])
+    U8(["Se déconnecter"])
+  end
+  subgraph SERVEUR["Administration du serveur"]
+    U9(["Sauvegarder / restaurer"])
+    U10(["Superviser et recevoir les alertes"])
+    U11(["Mettre à jour"])
+    U12(["Gérer comptes et droits"])
+  end
+  VI --> U1
+  ET --> U1 & U4
+  U5 & U6 & U7 & U8 -. "nécessite" .-> U4
+  ET --> U5 & U6 & U7 & U8
+  WR --> U2 & U3
+  AD --> U9 & U10 & U11 & U12

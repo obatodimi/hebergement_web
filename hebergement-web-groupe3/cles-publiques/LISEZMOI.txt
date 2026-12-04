@@ -1,0 +1,4 @@
+Déposer ici UNIQUEMENT les clés PUBLIQUES (.pub), une par membre :
+  obato.pub  pelmbia.pub  selle.pub  tayouo.pub  tchinda.pub  depot-vitrine.pub
+Le nom du fichier = le login sur le serveur (variable MEMBRES de config.env).
+Une clé publique commence par "ssh-ed25519 AAAA...". La clé privée (sans .pub) ne quitte JAMAIS ton PC.

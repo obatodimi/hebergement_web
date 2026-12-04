@@ -1,0 +1,24 @@
+# Secrets et fichiers locaux : JAMAIS dans Git
+config.env
+.env
+*.key
+*.pem
+id_ed25519
+id_rsa
+*-key.pem
+sites/portail/app/config.local.php
+wp-config.php
+*.sql.gz
+*.gz
+*.gpg
+*.ova
+*.vdi
+*.vmdk
+*.qcow2
+resultats-charge.csv
+vendor/
+node_modules/
+# clés PRIVÉES éventuelles posées par erreur dans cles-publiques/
+cles-publiques/*
+!cles-publiques/*.pub
+!cles-publiques/LISEZMOI.txt

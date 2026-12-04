@@ -1,0 +1,45 @@
+erDiagram
+  ETUDIANTS ||--o{ NOTES : "obtient"
+  MATIERES  ||--o{ NOTES : "est évaluée par"
+  ETUDIANTS ||--o{ DOCUMENTS : "dépose"
+  ETUDIANTS {
+    int id PK
+    varchar matricule UK "IUC24001"
+    varchar nom
+    varchar prenom
+    varchar filiere
+    varchar niveau
+    varchar mdp_hash "password_hash bcrypt"
+    tinyint actif
+    datetime cree_le
+  }
+  MATIERES {
+    int id PK
+    varchar code UK
+    varchar intitule
+    tinyint coefficient
+  }
+  NOTES {
+    int id PK
+    int etudiant_id FK
+    int matiere_id FK
+    varchar semestre
+    decimal note "0 à 20"
+    datetime publiee_le
+  }
+  DOCUMENTS {
+    int id PK
+    int etudiant_id FK
+    varchar nom_original
+    char nom_stockage UK "aléatoire"
+    int taille
+    char sha256
+    datetime depose_le
+  }
+  TENTATIVES_CONNEXION {
+    bigint id PK
+    varchar ip
+    varchar matricule
+    tinyint succes
+    datetime tente_le
+  }

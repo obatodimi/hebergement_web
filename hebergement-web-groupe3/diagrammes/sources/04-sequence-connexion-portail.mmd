@@ -1,0 +1,36 @@
+sequenceDiagram
+  autonumber
+  actor E as Étudiant
+  participant N as Navigateur
+  participant A as Apache :443
+  participant P as Portail PHP
+  participant M as MariaDB
+  participant F as Fail2ban
+  E->>N: ouvre portail.local
+  N->>A: GET http://portail.local
+  A-->>N: 301 vers https://
+  N->>A: GET https://portail.local (TLS)
+  A->>P: index.php
+  P-->>N: formulaire + jeton CSRF + cookie Secure/HttpOnly
+  E->>N: saisit matricule + mot de passe
+  N->>A: POST index.php (csrf, matricule, mdp)
+  A->>P: transmet
+  P->>P: vérifie le jeton CSRF
+  P->>M: SELECT COUNT(*) échecs récents de cette IP
+  alt 5 échecs ou plus en 15 min
+    P-->>N: 429 Trop de tentatives
+  else
+    P->>M: requête préparée : SELECT id, mdp_hash WHERE matricule = ?
+    M-->>P: ligne trouvée (ou aucune)
+    P->>P: password_verify(mdp, hash)
+    alt mot de passe correct
+      P->>P: session_regenerate_id(true)
+      P->>M: INSERT tentative (succès)
+      P-->>N: 302 vers notes.php
+    else mot de passe faux
+      P->>M: INSERT tentative (échec)
+      P->>F: ligne « ECHEC ip=… » dans /var/log/portail/auth.log
+      F->>F: 5 échecs en 10 min → IP bannie 15 min (nftables)
+      P-->>N: « Matricule ou mot de passe incorrect »
+    end
+  end

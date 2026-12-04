@@ -1,0 +1,1 @@
+Une fiche par procédure (modèle : docs/modeles/fiche-procedure.md).

@@ -1,0 +1,26 @@
+flowchart LR
+  subgraph EXT["Postes des membres"]
+    C["Client<br/>100.x.y.a"]
+  end
+  subgraph SRV["srv-iuc"]
+    direction TB
+    subgraph IF["Interfaces"]
+      E1["enp0s3 — NAT (DHCP)<br/>accès Internet : apt, Tailscale"]
+      E2["enp0s8 — privé hôte<br/>192.168.56.10/24 (fixe)"]
+      T0["tailscale0<br/>100.x.y.z"]
+    end
+    UFW{{"UFW : deny incoming<br/>allow 22, 80, 443"}}
+    S22["sshd :22<br/>SSH + SFTP"]
+    S80["Apache :80<br/>redirection 301"]
+    S443["Apache :443<br/>TLS (mkcert)"]
+    L3306["MariaDB 127.0.0.1:3306"]
+    L19999["Netdata 127.0.0.1:19999"]
+  end
+  NET(("Internet<br/>deb.debian.org<br/>api.telegram.org"))
+  C -- "TCP 22 · 80 · 443" --> T0 --> UFW
+  E2 --> UFW
+  UFW --> S22 & S80 & S443
+  S80 -. "301 → https" .-> S443
+  S443 --> L3306
+  C -. "tunnel SSH -L 19999" .-> S22 -.-> L19999
+  E1 -- "sortant uniquement" --> NET
